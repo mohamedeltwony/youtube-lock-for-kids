@@ -35,32 +35,61 @@ bed. These are general guidelines, not medical advice.
 Motion is kept slow on purpose: nothing flashes, there is no sound, it stops after a minute, and
 `prefers-reduced-motion` is respected. It is a clock, not a game, so there are no rewards or streaks.
 
-## Install
+## Browsers
 
-The extension is not in the Chrome Web Store, so you load it yourself.
+| Browser | Package | Tested |
+|---|---|---|
+| Chrome, Edge, Brave, Opera, Vivaldi, Arc | `dist/chromium` (the same as `extension/`) | Chrome 156 and Brave: 43 of 43 checks |
+| Firefox 140 or later | `dist/firefox` | Firefox 159: 39 of 39 checks (restart checks cannot run on a temporary install) |
+| Safari | Not supported | |
+| Phones and tablets | Not possible: Chrome and Safari there do not run extensions | |
 
-1. Download this repository and keep the `extension` folder on your computer's internal disk.
-2. Open `chrome://extensions` and turn on **Developer mode**.
-3. Choose **Load unpacked** and select the `extension` folder.
+Build both packages with `npm run build`. It writes them, and a zip of each, to `dist/`.
+
+## Install in Chrome, Edge, Brave, Opera, Vivaldi or Arc
+
+The extension is not in an extension store, so you load it yourself.
+
+1. Run `npm run build`, or download this repository, and keep the `dist/chromium` (or `extension`) folder on your
+   computer's internal disk.
+2. Open the extensions page: `chrome://extensions`, `edge://extensions`, `brave://extensions`, `opera://extensions`
+   or `vivaldi://extensions`. Turn on **Developer mode**.
+3. Choose **Load unpacked** and select the folder.
 4. Choose a password on the page that opens.
-5. Under **Details**, turn on **Allow in Incognito**.
+5. Under **Details**, turn on **Allow in Incognito** (or **InPrivate**).
 6. Use your password to set up `youtubekids.com` once, and check a video plays.
 
-Install it in a Chrome profile just for your child: it also blocks YouTube embeds on other sites, which can get in the
+## Install in Firefox
+
+Firefox keeps an unsigned extension only until it closes, so for daily use it must be signed by Mozilla. Signing is
+free and the extension does not become public.
+
+1. Sign in at [addons.mozilla.org](https://addons.mozilla.org/developers/) and choose **Submit a New Add-on**.
+2. Choose **On your own** and upload `dist/youtube-lock-firefox-1.0.0.zip`.
+3. When the automatic review finishes, download the signed `.xpi` file and open it in Firefox.
+4. Choose a password on the page that opens.
+5. In `about:addons`, open the extension and set **Run in Private Windows** to **Allow**.
+6. Use your password to set up `youtubekids.com` once, and check a video plays.
+
+To try it without signing, open `about:debugging`, choose **This Firefox**, then **Load Temporary Add-on**, and select
+`dist/firefox/manifest.json`. It is removed when Firefox quits.
+
+Install it in a browser profile just for your child: it also blocks YouTube embeds on other sites, which can get in the
 way of your own work. The steps are also in Arabic in [INSTALL-ar.md](INSTALL-ar.md).
 
 ## Limits
 
 This suits small children, and it is not a security product.
 
-- It covers one Chrome profile. Other browsers, profiles, tablets and phones are untouched.
-- Anyone can turn it off at `chrome://extensions`. For older children, use Family Link or Screen Time.
+- It covers one browser profile. Other browsers, profiles, tablets and phones are untouched.
+- Anyone can turn it off on the browser's extensions page. For older children, use Family Link or Screen Time.
 - A forgotten password means removing and reinstalling the extension.
 - A video stops mid-way when a session ends.
 
 ## Development
 
-No build step and no dependencies. Tests need Node 22 and, for the end-to-end ones, Chrome on a Mac.
+No dependencies. `extension/` is the source; `npm run build` writes the per-browser packages. Tests need Node 22 and,
+for the end-to-end ones, the browser on a Mac.
 
 ```bash
 npm test
@@ -68,6 +97,14 @@ npm test
 
 ```bash
 node tests/e2e.mjs /tmp/lock-profile /tmp/lock-shots
+```
+
+```bash
+BROWSER="/Applications/Brave Browser.app/Contents/MacOS/Brave Browser" node tests/e2e.mjs /tmp/brave-profile
+```
+
+```bash
+npm run build && BROWSER_KIND=firefox node tests/e2e.mjs /tmp/firefox-profile
 ```
 
 ```bash

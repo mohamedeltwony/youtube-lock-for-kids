@@ -1,7 +1,8 @@
 // A small DevTools pipe client for driving real Chrome in tests.
 import { spawn } from 'node:child_process';
 
-const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+// BROWSER picks another Chromium browser, e.g. Brave or Edge.
+const CHROME = process.env.BROWSER ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
 export class Browser {
   constructor() { this.id = 0; this.pending = new Map(); this.buffer = ''; }

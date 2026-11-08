@@ -1,17 +1,18 @@
 #!/usr/bin/env node
-// End-to-end checks in real Chrome. Run: node tests/e2e.mjs <profile-dir> [shots-dir]
-// Uses a throwaway profile, a throwaway test password and a local page for the cross-site cases.
-import { Browser } from './cdp.mjs';
+// End-to-end checks in a real browser. Uses a throwaway profile, a throwaway test password and a local page for the
+// cross-site cases.
+//   Chromium: node tests/e2e.mjs <profile-dir> [shots-dir]           (BROWSER=<path> for Brave or Edge)
+//   Firefox:  BROWSER_KIND=firefox node tests/e2e.mjs <profile-dir> [shots-dir]   (FIREFOX=<path> if not installed)
 import { createServer } from 'node:http';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const EXTENSION = resolve(import.meta.dirname, '../extension');
+const KIND = process.env.BROWSER_KIND ?? 'chromium';
+const { launch } = await import(`./drivers/${KIND}.mjs`);
+const EXTENSION = resolve(process.env.EXTENSION ?? resolve(import.meta.dirname, KIND === 'firefox' ? '../dist/firefox' : '../extension'));
 const PROFILE = resolve(process.argv[2]);
 const SHOTS = resolve(process.argv[3] ?? `${PROFILE}-shots`);
 const TEST_PASSWORD = 'test-1234';
-// Headless Chrome announces itself as HeadlessChrome, and YouTube Kids refuses that as an old browser.
-const USER_AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36';
 mkdirSync(SHOTS, { recursive: true });
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -21,49 +22,25 @@ function check(name, ok, detail = '') {
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
 }
 
-const browser = new Browser();
-let extensionId;
-
+let browser;
 async function load() {
-  browser.start(PROFILE, [`--user-agent=${USER_AGENT}`]);
-  await sleep(1500);
-  const { id } = await browser.send('Extensions.loadUnpacked', { path: EXTENSION });
-  extensionId = id;
-  await sleep(1500);
+  browser = await launch({ profile: PROFILE, extension: EXTENSION });
 }
 
-async function openTab(url = 'about:blank') {
-  const { targetId } = await browser.send('Target.createTarget', { url });
-  const { sessionId } = await browser.send('Target.attachToTarget', { targetId, flatten: true });
-  await browser.send('Page.enable', {}, sessionId);
-  await browser.send('Runtime.enable', {}, sessionId);
-  return { targetId, sessionId };
-}
-const closeTab = tab => browser.send('Target.closeTarget', { targetId: tab.targetId });
-async function evaluate(tab, expression) {
-  const { result, exceptionDetails } = await browser.send('Runtime.evaluate',
-    { expression, awaitPromise: true, returnByValue: true }, tab.sessionId);
-  if (exceptionDetails) throw new Error(JSON.stringify(exceptionDetails).slice(0, 400));
-  return result.value;
-}
-const go = (tab, url) => browser.send('Page.navigate', { url }, tab.sessionId);
-async function urlOf(tab) {
-  const { entries, currentIndex } = await browser.send('Page.getNavigationHistory', {}, tab.sessionId);
-  return entries[currentIndex].url;
-}
-async function shot(tab, name) {
-  const { data } = await browser.send('Page.captureScreenshot', { format: 'png' }, tab.sessionId);
-  writeFileSync(`${SHOTS}/${name}.png`, Buffer.from(data, 'base64'));
-}
-const isLock = url => url.startsWith(`chrome-extension://${extensionId}/lock.html`);
+const openTab = url => browser.openTab(url);
+const evaluate = (tab, expression) => tab.evaluate(expression);
+const go = (tab, url) => tab.go(url);
+const urlOf = tab => tab.url();
+const shot = (tab, name) => tab.shot(`${SHOTS}/${name}.png`);
+const isLock = url => url.startsWith(`${browser.base}lock.html`);
 async function settledUrl(tab, ms = 2500) {
   await sleep(ms);
   return urlOf(tab);
 }
 
 async function openLock() {
-  const tab = await openTab(`chrome-extension://${extensionId}/lock.html`);
-  await sleep(900);
+  const tab = await browser.openLockPage();
+  await sleep(1200);
   return tab;
 }
 const message = (tab, body) => evaluate(tab, `chrome.runtime.sendMessage(${JSON.stringify(body)})`);
@@ -90,7 +67,7 @@ const OTHER = `http://127.0.0.1:${server.address().port}/`;
 
 try {
   await load();
-  check('extension loads in real Chrome', Boolean(extensionId), extensionId);
+  check(`extension loads in real ${browser.name}`, Boolean(browser.base), browser.base);
 
   const lock = await openLock();
   const first = await message(lock, { type: 'status' });
@@ -129,9 +106,8 @@ try {
 
   await go(tab, OTHER);
   await sleep(2500);
-  const { frameTree } = await browser.send('Page.getFrameTree', {}, tab.sessionId);
-  const embed = frameTree.childFrames?.[0]?.frame;
-  check('locked: embed on another website does not load', Boolean(embed?.url?.startsWith('chrome-error:')), embed?.url);
+  const embed = await tab.embedUrl();
+  check('locked: embed on another website does not load', Boolean(embed) && !/^https?:/.test(embed), embed);
   await shot(tab, 'embed-blocked');
 
   // ---- Parent
@@ -211,6 +187,7 @@ try {
   check('the finished scene is showing', finishedState === 'finished', finishedState);
 
   // ---- Restart, locked and inside a session
+  if (!browser.canRestart) throw new Error('skip-restart');
   const afterStart = new Date();
   await message(lock, { type: 'saveSettings', password: TEST_PASSWORD, settings: settingsFrom(afterStart, 3) });
   await sleep(1500);
@@ -228,7 +205,8 @@ try {
   const kidsAfter = await settledUrl(tab2, 4000);
   check('after a restart inside a session YouTube Kids still opens', kidsAfter.includes('youtubekids.com'), kidsAfter.slice(0, 80));
 } catch (error) {
-  check('run finished without a crash', false, error.message.slice(0, 300));
+  if (error.message === 'skip-restart') console.log(`SKIP  restart checks: ${browser.name} removes a temporary add-on when it quits`);
+  else check('run finished without a crash', false, error.message.slice(0, 300));
 } finally {
   const failed = results.filter(r => !r.ok);
   console.log(`\n${results.length - failed.length} of ${results.length} passed`);
