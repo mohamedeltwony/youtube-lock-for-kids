@@ -73,6 +73,15 @@ const tab = await page(STATES.wait, 1440, 900);
 const list = `document.getAnimations().map(a => ({ name: a.animationName, ms: a.effect.getTiming().duration, state: a.playState }))`;
 console.log('motion now', JSON.stringify(await evaluate(tab, list)));
 await sleep(62000);
-console.log('motion after a minute', JSON.stringify(await evaluate(tab, list)));
+const after = await evaluate(tab, list);
+console.log('motion after a minute', JSON.stringify(after));
+const stillRunning = after.filter(a => a.state === 'running');
+console.log(stillRunning.length ? `FAIL motion still running after a minute: ${JSON.stringify(stillRunning)}` : 'ok motion rests after a minute');
+
+const calm = await page(STATES.wait, 1440, 900);
+await browser.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }, calm.sessionId);
+await sleep(300);
+const reduced = (await evaluate(calm, list)).filter(a => a.state === 'running');
+console.log(reduced.length ? `FAIL motion runs under reduced motion: ${JSON.stringify(reduced)}` : 'ok no motion under reduced motion');
 await browser.stop();
-process.exit(0);
+process.exit(stillRunning.length || reduced.length ? 1 : 0);

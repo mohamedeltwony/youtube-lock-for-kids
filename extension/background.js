@@ -1,4 +1,5 @@
 import { DEFAULT_SETTINGS, OFFICIAL_DAILY_MAX, dailyMinutes, getStatus, validateSettings } from './schedule.js';
+import { MAX_DELAY, delayAfter } from './attempts.js';
 
 const LOCK_URL = chrome.runtime.getURL('lock.html');
 const YOUTUBE_HOME = 'https://www.youtube.com/';
@@ -15,7 +16,6 @@ const RULE_CHILD_EMBED = 102;
 const RULE_PARENT = 103;
 const PBKDF2_ITERATIONS = 200000;
 const MIN_PASSWORD = 4;
-const FREE_ATTEMPTS = 5;
 
 // ---- Reading state
 
@@ -151,14 +151,20 @@ async function storePassword(password) {
 async function checkPassword(password) {
   const { password: stored, attempts = { count: 0, until: 0 } } = await chrome.storage.local.get(['password', 'attempts']);
   if (!stored) return { ok: false, error: 'no-password' };
-  if (attempts.until > Date.now()) return { ok: false, retryIn: attempts.until - Date.now() };
+  const now = Date.now();
+  // A wait set by an older version had no cap; shorten it rather than keep the parent out for days.
+  if (attempts.until > now + MAX_DELAY) {
+    attempts.until = now + MAX_DELAY;
+    await chrome.storage.local.set({ attempts });
+  }
+  if (attempts.until > now) return { ok: false, retryIn: attempts.until - now };
   if (typeof password === 'string' && await derive(password, stored.salt) === stored.hash) {
     await chrome.storage.local.set({ attempts: { count: 0, until: 0 } });
     return { ok: true };
   }
   const count = attempts.count + 1;
-  const delay = count >= FREE_ATTEMPTS ? 30000 * 2 ** (count - FREE_ATTEMPTS) : 0;
-  await chrome.storage.local.set({ attempts: { count, until: delay ? Date.now() + delay : 0 } });
+  const delay = delayAfter(count);
+  await chrome.storage.local.set({ attempts: { count, until: delay ? now + delay : 0 } });
   return { ok: false, retryIn: delay };
 }
 
