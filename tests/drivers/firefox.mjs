@@ -23,6 +23,8 @@ export async function launch({ profile, extension }) {
     'user_pref("browser.shell.checkDefaultBrowser", false);',
     'user_pref("datareporting.policy.dataSubmissionEnabled", false);',
     'user_pref("browser.aboutwelcome.enabled", false);',
+    'user_pref("media.volume_scale", "0.0");', // Tests open YouTube; nobody should have to hear it.
+    'user_pref("media.autoplay.default", 5);',
   ].join('\n'));
   const proc = spawn(FIREFOX, ['--headless', '--no-remote', '--profile', profile, '--remote-debugging-port', '0',
     '--width', '1440', '--height', '900'], {

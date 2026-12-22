@@ -8,7 +8,7 @@ export class Browser {
   constructor() { this.id = 0; this.pending = new Map(); this.buffer = ''; }
   start(profile, extraArgs = []) {
     this.proc = spawn(CHROME, [
-      '--headless=new', ...extraArgs, '--remote-debugging-pipe', '--enable-unsafe-extension-debugging',
+      '--headless=new', '--mute-audio', ...extraArgs, '--remote-debugging-pipe', '--enable-unsafe-extension-debugging',
       `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--window-size=1440,900', 'about:blank',
     ], { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
     this.proc.stdio[4].on('data', chunk => {

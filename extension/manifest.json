@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "قفل يوتيوب",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "يوتيوب بمواعيد ثابتة لطفل صغير، مع صفحة انتظار مبهجة وساعة رملية.",
-  "minimum_chrome_version": "116",
+  "minimum_chrome_version": "120",
   "permissions": [
     "alarms",
     "declarativeNetRequestWithHostAccess",

@@ -59,8 +59,8 @@ function settingsFrom(sessionStart, minutes) {
 const server = createServer((req, res) => {
   res.setHeader('content-type', 'text/html; charset=utf-8');
   res.end(`<!doctype html><title>other site</title>
-    <a id="link" href="https://www.youtube.com/watch?v=dQw4w9WgXcQ">watch</a>
-    <iframe id="embed" src="https://www.youtube.com/embed/dQw4w9WgXcQ" width="400" height="240"></iframe>`);
+    <a id="link" href="https://www.youtube.com/watch?v=00000000000">watch</a>
+    <iframe id="embed" src="https://www.youtube.com/embed/00000000000" width="400" height="240"></iframe>`);
 });
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const OTHER = `http://127.0.0.1:${server.address().port}/`;
@@ -90,8 +90,8 @@ try {
   const tab = await openTab();
   for (const url of [
     'https://www.youtube.com/', 'https://youtube.com/', 'https://m.youtube.com/',
-    'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'https://www.youtube.com/shorts/abc',
-    'https://youtu.be/dQw4w9WgXcQ', 'https://www.youtubekids.com/', 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ',
+    'https://www.youtube.com/watch?v=00000000000', 'https://www.youtube.com/shorts/abc',
+    'https://youtu.be/00000000000', 'https://www.youtubekids.com/', 'https://www.youtube-nocookie.com/embed/00000000000',
   ]) {
     await go(tab, url);
     const final = await settledUrl(tab);
@@ -160,7 +160,7 @@ try {
 
   await go(tab, 'https://www.youtube.com/');
   check('session: full YouTube stays locked', isLock(await settledUrl(tab)));
-  await go(tab, 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+  await go(tab, 'https://www.youtube.com/watch?v=00000000000');
   check('session: a full YouTube video stays locked', isLock(await settledUrl(tab)));
 
   await evaluate(tab, `location.reload()`);

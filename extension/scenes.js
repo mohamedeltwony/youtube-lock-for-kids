@@ -4,7 +4,8 @@ const mix = (a, b, t) => a + (b - a) * t;
 const img = (name, cls = '') => `<img class="${cls}" src="art/${name}.webp" alt="">`;
 const glassHtml = (name, extra = '') => `${img(name)}<canvas></canvas>${extra}${img(`${name.replace('_sleep', '')}_shine`)}`;
 const px = (el, box) => { for (const [k, v] of Object.entries(box)) el.style[k] = typeof v === 'number' ? `${v}px` : v; };
-const loop = name => `<video class="live" src="art/${name}_live.mp4" muted loop autoplay playsinline disablepictureinpicture tabindex="-1"></video>`;
+// The loop shows only through soft windows around the plants, clouds or sunlight. The ground is always the still painting.
+const loop = name => `<video class="live" style="mask-image:url(art/${name}_moves.webp)" src="art/${name}_live.mp4" muted loop autoplay playsinline disablepictureinpicture tabindex="-1"></video>`;
 
 const COPY_WIDE = (w, h, extra = {}) => ({ top: h * .09, right: Math.max(20, w * .06), left: 'auto', textAlign: 'right', ...extra });
 const COPY_NARROW = { top: 62, right: 20, left: 20, textAlign: 'center', maxWidth: 'none' };

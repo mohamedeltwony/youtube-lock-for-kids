@@ -67,7 +67,7 @@ Firefox keeps an unsigned extension only until it closes, so for daily use it mu
 free and the extension does not become public.
 
 1. Sign in at [addons.mozilla.org](https://addons.mozilla.org/developers/) and choose **Submit a New Add-on**.
-2. Choose **On your own** and upload `dist/youtube-lock-firefox-1.1.0.zip`.
+2. Choose **On your own** and upload `dist/youtube-lock-firefox-1.1.1.zip`.
 3. When the automatic review finishes, download the signed `.xpi` file and open it in Firefox.
 4. Choose a password on the page that opens.
 5. In `about:addons`, open the extension and set **Run in Private Windows** to **Allow**.
