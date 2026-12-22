@@ -7,10 +7,23 @@
   host.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:2147483647;pointer-events:none;display:none';
   const root = host.attachShadow({ mode: 'closed' });
   const box = document.createElement('div');
-  box.style.cssText = `width:${SIZES.calm}px;padding:10px 6px 8px;border-radius:22px;background:#FFC800;box-shadow:0 6px 0 #10214B`;
+  box.style.cssText = `width:${SIZES.calm}px;padding:10px 12px;border-radius:22px;background:#FFF6E3;box-shadow:0 5px 0 #E3C48F,0 12px 22px #17305c55`;
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) box.style.transition = 'width 6s ease';
   root.append(box);
   document.documentElement.append(host);
+
+  // The same painted glass he sees on the waiting page that day.
+  let sand = null;
+  let progress = 0;
+  function build(name) {
+    const url = file => chrome.runtime.getURL(`art/${file}.webp`);
+    const glass = GLASS[name];
+    const layer = 'position:absolute;inset:0;width:100%;height:100%';
+    box.innerHTML = `<div style="position:relative;aspect-ratio:${glass.w}/${glass.h}"><img alt="" src="${url(name)}" style="${layer}"><canvas style="${layer}"></canvas><img alt="" src="${url(`${name}_shine`)}" style="${layer}"></div>`;
+    sand = new Sand(box.querySelector('canvas'), glass);
+    sand.start(() => progress);
+    new ResizeObserver(() => sand.resize()).observe(box.querySelector('canvas'));
+  }
 
   let timer;
   async function update() {
@@ -28,7 +41,8 @@
     }
     host.style.display = 'block';
     box.style.width = `${status.minutesLeft <= 1 ? SIZES.last : status.minutesLeft <= 5 ? SIZES.soon : SIZES.calm}px`;
-    box.innerHTML = Draw.hourglass({ p: status.sessionProgress, id: 'corner-sand' });
+    progress = status.sessionProgress;
+    if (!sand) build(sceneOfDay(Date.now(), data.settings?.wake) === 'book' ? 'b_glass' : 'c_glass');
   }
 
   update();

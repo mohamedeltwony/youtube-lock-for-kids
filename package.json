@@ -1,1 +1,1 @@
-{ "name": "youtube-lock", "private": true, "type": "module", "scripts": { "build": "node scripts/build.mjs", "test": "node --test tests/schedule.test.js tests/attempts.test.js" } }
+{ "name": "youtube-lock", "private": true, "type": "module", "scripts": { "build": "node scripts/build.mjs", "test": "node --test tests/*.test.js" } }

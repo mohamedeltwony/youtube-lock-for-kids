@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "قفل يوتيوب",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "يوتيوب بمواعيد ثابتة لطفل صغير، مع صفحة انتظار مبهجة وساعة رملية.",
   "minimum_chrome_version": "116",
   "permissions": [
@@ -23,23 +23,59 @@
   },
   "declarative_net_request": {
     "rule_resources": [
-      { "id": "youtube_lock", "enabled": true, "path": "rules.json" }
+      {
+        "id": "youtube_lock",
+        "enabled": true,
+        "path": "rules.json"
+      }
     ]
   },
   "web_accessible_resources": [
-    { "resources": ["lock.html"], "matches": ["<all_urls>"] }
+    {
+      "resources": [
+        "lock.html"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    },
+    {
+      "resources": [
+        "art/b_glass.webp",
+        "art/b_glass_shine.webp",
+        "art/c_glass.webp",
+        "art/c_glass_shine.webp"
+      ],
+      "matches": [
+        "*://*.youtubekids.com/*"
+      ]
+    }
   ],
   "content_scripts": [
     {
-      "matches": ["*://*.youtubekids.com/*"],
-      "js": ["draw.js", "overlay.js"],
+      "matches": [
+        "*://*.youtubekids.com/*"
+      ],
+      "js": [
+        "glass.js",
+        "sand.js",
+        "overlay.js"
+      ],
       "run_at": "document_idle"
     }
   ],
   "action": {
     "default_title": "قفل يوتيوب",
     "default_popup": "popup.html",
-    "default_icon": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" }
+    "default_icon": {
+      "16": "icons/16.png",
+      "48": "icons/48.png",
+      "128": "icons/128.png"
+    }
   },
-  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" }
+  "icons": {
+    "16": "icons/16.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  }
 }

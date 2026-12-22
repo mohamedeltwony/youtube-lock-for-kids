@@ -4,11 +4,13 @@ A Chrome extension that gives a young child fixed daily YouTube Kids sessions, a
 the time. A child who cannot read or tell time can see how long is left: the sand runs down while a truck drives past
 the stops of the day, such as lunch and nap. Parents keep a password that opens YouTube at any time.
 
-![The waiting page: a big blue truck carries an hourglass](docs/waiting.png)
+![The picture book: a truck drives past lunch and bed to its garage while the sand runs down](docs/waiting.png)
+
+Three pictures take turns, a new one each day: a picture book, a toy world, and a giant hourglass with the truck inside.
 
 | When it's time | At night |
 |---|---|
-| ![The hourglass becomes a big play button](docs/time-to-watch.png) | ![The truck sleeps under the moon](docs/night.png) |
+| ![A big play button beside the toy truck](docs/time-to-watch.png) | ![The truck sleeps in the hourglass at night](docs/night.png) |
 
 The interface is in Egyptian Arabic and runs right to left.
 
@@ -32,15 +34,15 @@ no more than 1 hour, and less is better. The
 also gives one hour for preschool children, with an adult. Keep sessions away from meals and from the hour before
 bed. These are general guidelines, not medical advice.
 
-Motion is kept slow on purpose: nothing flashes, there is no sound, it stops after a minute, and
-`prefers-reduced-motion` is respected. It is a clock, not a game, so there are no rewards or streaks.
+The sand and the truck follow the real clock and never stop. A child who comes back sees them move from where he left
+them to the present. Motion is slow on purpose: nothing flashes, there is no sound, and `prefers-reduced-motion` is respected. It is a clock, not a game, so there are no rewards or streaks.
 
 ## Browsers
 
 | Browser | Package | Tested |
 |---|---|---|
-| Chrome, Edge, Brave, Opera, Vivaldi, Arc | `dist/chromium` (the same as `extension/`) | Chrome 156 and Brave: 43 of 43 checks |
-| Firefox 140 or later | `dist/firefox` | Firefox 159: 39 of 39 checks (restart checks cannot run on a temporary install) |
+| Chrome, Edge, Brave, Opera, Vivaldi, Arc | `dist/chromium` (the same as `extension/`) | Chrome: 43 of 43 checks (Brave: version 1.0) |
+| Firefox 140 or later | `dist/firefox` | Firefox 162: 39 of 39 checks (restart checks cannot run on a temporary install) |
 | Safari | Not supported | |
 | Phones and tablets | Not possible: Chrome and Safari there do not run extensions | |
 
@@ -65,7 +67,7 @@ Firefox keeps an unsigned extension only until it closes, so for daily use it mu
 free and the extension does not become public.
 
 1. Sign in at [addons.mozilla.org](https://addons.mozilla.org/developers/) and choose **Submit a New Add-on**.
-2. Choose **On your own** and upload `dist/youtube-lock-firefox-1.0.0.zip`.
+2. Choose **On your own** and upload `dist/youtube-lock-firefox-1.1.0.zip`.
 3. When the automatic review finishes, download the signed `.xpi` file and open it in Firefox.
 4. Choose a password on the page that opens.
 5. In `about:addons`, open the extension and set **Run in Private Windows** to **Allow**.
@@ -108,12 +110,13 @@ npm run build && BROWSER_KIND=firefox node tests/e2e.mjs /tmp/firefox-profile
 ```
 
 ```bash
-node tests/states.mjs /tmp/states-profile /tmp/states-shots
+node tests/states.mjs /tmp/states-profile /tmp/states-shots book screens
 ```
 
 ## Licence
 
 The code is under the [MIT licence](LICENSE). The bundled Baloo Bhaijaan 2 font is under the
-[SIL Open Font License](extension/fonts/OFL.txt).
+[SIL Open Font License](extension/fonts/OFL.txt). The pictures and background loops in `extension/art/` were made with
+Google Gemini image and video models; the sand is drawn in code.
 
 Not affiliated with or endorsed by YouTube or Google. YouTube is a trademark of Google LLC.
