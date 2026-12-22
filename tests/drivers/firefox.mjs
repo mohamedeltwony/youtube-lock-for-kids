@@ -79,6 +79,7 @@ export async function launch({ profile, extension }) {
         const tree = await send('browsingContext.getTree', { root: context, maxDepth: 0 });
         return tree.contexts[0].url;
       },
+      front: async () => {}, // Not allowed for extension pages here, and Firefox keeps the page's five-second check going.
       async evaluate(expression) {
         const out = await send('script.evaluate', {
           expression: `(async () => JSON.stringify(await (${expression})))()`,

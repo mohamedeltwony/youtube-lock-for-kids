@@ -22,7 +22,11 @@ The interface is in Egyptian Arabic and runs right to left.
   opens YouTube Kids. Full YouTube stays locked.
 - **A gentle end.** A small hourglass sits in the corner of YouTube Kids and grows 5 minutes and 1 minute before the end.
 - **A password for parents** opens full YouTube for 15, 30 or 60 minutes, or until Chrome closes.
-- **Minutes watched today** appear in the extension's panel.
+- **One quiet game a day** while he waits: a digger, a truck wash or colouring. The page picks it; a toy box opens it.
+  Games get 20 minutes a day, so videos and games together stay within one hour. There are no points, no ads and no
+  reading. A small hourglass shows the time left, and the game ends by itself. The box is put away during a video, for
+  ten minutes after one, in the last hour before bed and at night. You can change the minutes, or set 0 for no games.
+- **Minutes watched and played today** appear in the extension's panel.
 - **Private.** Nothing leaves the browser: no account, analytics or network calls of its own.
 
 ## Why these limits
@@ -35,14 +39,18 @@ also gives one hour for preschool children, with an adult. Keep sessions away fr
 bed. These are general guidelines, not medical advice.
 
 The sand and the truck follow the real clock and never stop. A child who comes back sees them move from where he left
-them to the present. Motion is slow on purpose: nothing flashes, there is no sound, and `prefers-reduced-motion` is respected. It is a clock, not a game, so there are no rewards or streaks.
+them to the present. Motion is slow on purpose: nothing flashes, the waiting page has no
+sound, and `prefers-reduced-motion` is respected.
+
+The games follow the same rules. A tap anywhere works, there is nothing to win or lose, soft sounds follow only what the
+child does, a new round waits for a tap, and no page lights up to call the child back. They are best played with an adult.
 
 ## Browsers
 
 | Browser | Package | Tested |
 |---|---|---|
-| Chrome, Edge, Brave, Opera, Vivaldi, Arc | `dist/chromium` (the same as `extension/`) | Chrome: 43 of 43 checks (Brave: version 1.0) |
-| Firefox 140 or later | `dist/firefox` | Firefox 162: 39 of 39 checks (restart checks cannot run on a temporary install) |
+| Chrome, Edge, Brave, Opera, Vivaldi, Arc | `dist/chromium` (the same as `extension/`) | Chrome: 51 of 51 checks (Brave: version 1.0) |
+| Firefox 140 or later | `dist/firefox` | Firefox 162: 47 of 47 checks (restart checks cannot run on a temporary install) |
 | Safari | Not supported | |
 | Phones and tablets | Not possible: Chrome and Safari there do not run extensions | |
 
@@ -67,7 +75,7 @@ Firefox keeps an unsigned extension only until it closes, so for daily use it mu
 free and the extension does not become public.
 
 1. Sign in at [addons.mozilla.org](https://addons.mozilla.org/developers/) and choose **Submit a New Add-on**.
-2. Choose **On your own** and upload `dist/youtube-lock-firefox-1.1.1.zip`.
+2. Choose **On your own** and upload `dist/youtube-lock-firefox-1.2.0.zip`.
 3. When the automatic review finishes, download the signed `.xpi` file and open it in Firefox.
 4. Choose a password on the page that opens.
 5. In `about:addons`, open the extension and set **Run in Private Windows** to **Allow**.

@@ -39,6 +39,7 @@ function toys(root, { night, stops, motion }) {
       }));
       px(ui.copy, narrow ? COPY_NARROW : COPY_WIDE(w, h, { top: Math.max(56, h * .075), maxWidth: 'none' }));
       ui.type(narrow ? Math.min(w * .1, h * .066, 58) : Math.min(w * .054, h * .09, 84));
+      if (ui.toybox) px(ui.toybox, { width: narrow ? (w < 370 ? 56 : 72) : Math.max(80, Math.min(w * .088, h * .145)), left: Math.max(9, w * .016), bottom: Math.max(16, ground * .028) });
       if (ui.go) {
         const size = narrow ? Math.min(w * .4, h * .24) : Math.min(h * .3, 300);
         px(ui.go, narrow ? { width: size, left: (w - size) / 2, right: 'auto', top: Math.max(150, h * .2) } : { width: size, left: w * .64, right: 'auto', top: h * .3 });
@@ -94,6 +95,7 @@ function book(root, { night, stops, motion }) {
       const share = Object.fromEntries(Object.entries(BOOK[kind].places).map(([name, i]) => [name, along[i] / along.at(-1)]));
       places = { ...share, sleep: share.nap };
       const place = (height, box) => px(glass, { height, width: height * g.w / g.h, ...box });
+      if (ui.toybox) px(ui.toybox, { width: Math.max(74, Math.min(w * .1, h * .15)), left: Math.max(12, w * .02), bottom: Math.max(18, h * .035) });
       if (kind === 'phone') {
         px(ui.copy, { ...COPY_NARROW, top: 58 });
         ui.type(Math.min(w * .09, 60));
@@ -161,6 +163,7 @@ function glassTable(root, { night, stops, motion }) {
       });
       px(ui.copy, wide ? COPY_WIDE(w, h, { top: h * .13, maxWidth: w * .79 - width - 24 }) : COPY_NARROW);
       ui.type(wide ? Math.min(w * .052, h * .09) : Math.min(w * .1, h * .06, 58));
+      if (ui.toybox) px(ui.toybox, wide ? { width: Math.max(84, Math.min(w * .115, h * .19)), right: w * .2, bottom: ground * .27 } : { width: Math.min(130, Math.max(44, (w - width) / 2 - 18)), right: 9, bottom: h * .2 });
       if (ui.go) {
         const size = wide ? h * .3 : Math.min(width * .78, 200);
         px(ui.go, wide ? { width: size, right: w * .2, left: 'auto', top: h * .42 } : { width: size, left: (w - size) / 2, right: 'auto', top: h * .83 - height * .86 });

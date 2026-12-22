@@ -44,7 +44,7 @@ async function page(status, [width, height], { seen = null, calm = false } = {})
   if (calm) await browser.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }, sessionId);
   // Six hours of waiting left at half way, so a minute of testing barely moves the sand level.
   const nextStart = Date.now() + 12 * 3600000 * (1 - status.progress);
-  const data = { status: { ...status, nextStart }, hasPassword: true, settings: {}, parent: null };
+  const data = { status: { ...status, nextStart }, hasPassword: true, settings: {}, parent: null, games: { open: status.state === 'wait', left: 900, limit: 1200 } };
   await browser.send('Page.addScriptToEvaluateOnNewDocument', { source: `
     chrome.runtime.sendMessage = async () => (${JSON.stringify(data)});
     ${seen === null ? 'localStorage.clear();' : `localStorage.setItem('last-seen', JSON.stringify({ end: ${nextStart}, sand: ${seen}, truck: ${seen} }));`}
@@ -61,12 +61,12 @@ async function page(status, [width, height], { seen = null, calm = false } = {})
 
 const CHECK = `(() => {
   const box = s => [...document.querySelectorAll(s)].map(e => [s, e.getBoundingClientRect()]).filter(([, r]) => r.width);
-  const out = box('h1, .copy p, .adult, .go, .rig, .truck, .glass, .stop, .groove img')
+  const out = box('h1, .copy p, .adult, .go, .toybox, .rig, .truck, .glass, .stop, .groove img')
     .filter(([, r]) => r.left < -1 || r.right > innerWidth + 1 || r.top < -1 || r.bottom > innerHeight + 1).length;
   const text = [...document.querySelectorAll('h1, .copy p')].map(e => { const r = document.createRange(); r.selectNodeContents(e); const { left, right } = r.getBoundingClientRect(), { top, bottom } = e.getBoundingClientRect(); return { left, right, top, bottom }; });
   const over = s => box(s).some(([, y]) => text.some(x => x.left < y.right - 2 && y.left < x.right - 2 && x.top < y.bottom - 2 && y.top < x.bottom - 2));
   const cross = (a, b) => box(a).some(([, x]) => box(b).some(([, y]) => x.left < y.right - 2 && y.left < x.right - 2 && x.top < y.bottom - 2 && y.top < x.bottom - 2));
-  const lost = [cross('.groove img:last-child', '.glass') && 'garage behind the glass', cross('.truck', '.glass') && 'truck behind the glass'];
+  const lost = [cross('.toybox', '.glass') && 'toy box over the glass', cross('.toybox', '.truck') && 'toy box over the truck', over('.toybox') && 'toy box over the words', cross('.groove img:last-child', '.glass') && 'garage behind the glass', cross('.truck', '.glass') && 'truck behind the glass'];
   const [tree, truck] = [document.querySelector('.tree'), document.querySelector('.truck')];
   if (tree && Number(tree.style.opacity) === 1) {
     const w = tree.getBoundingClientRect(), t = truck.getBoundingClientRect(), kind = tree.src.match(/b_(plate|phone|square)/)[1];

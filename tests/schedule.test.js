@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULT_SETTINGS as S, getStatus, validateSettings, dailyMinutes } from '../extension/schedule.js';
+import { DEFAULT_SETTINGS as S, getStatus, validateSettings, dailyMinutes, gameMinutes, gamesOpenFor } from '../extension/schedule.js';
 
 const t = (h, m = 0, day = 15) => new Date(2026, 10, day, h, m, 0, 0);
 const state = (h, m, day) => getStatus(S, t(h, m, day)).state;
@@ -105,4 +105,33 @@ test('validation refuses overlaps and bad values', () => {
   assert.ok(validateSettings({ ...S, sessions: [{ start: '10:00', minutes: 0 }] }).length);
   assert.ok(validateSettings({ ...S, sessions: [{ start: '23:50', minutes: 20 }] }).length);
   assert.ok(validateSettings({ ...S, bedtime: 'late' }).length);
+});
+
+test('games and videos share one hour, unless the parent decides', () => {
+  assert.equal(gameMinutes(S), 20);
+  const long = { ...S, sessions: [{ start: '10:00', minutes: 30 }, { start: '17:00', minutes: 25 }] };
+  assert.equal(gameMinutes(long), 5);
+  assert.equal(gameMinutes({ ...long, sessions: [{ start: '10:00', minutes: 90 }] }), 0);
+  assert.equal(gameMinutes({ ...S, games: 0 }), 0);
+  assert.equal(gameMinutes({ ...S, games: 15 }), 15);
+});
+
+test('games open only while he waits, and rest before bed', () => {
+  const open = (h, m) => gamesOpenFor(S, t(h, m)) > 0;
+  assert.equal(open(6, 59), false, 'night');
+  assert.equal(open(7, 0), true, 'morning');
+  assert.equal(open(10, 5), false, 'video');
+  assert.equal(open(10, 25), false, 'just after the video');
+  assert.equal(open(10, 31), true, 'waiting again');
+  assert.equal(open(18, 59), true);
+  assert.equal(open(19, 0), false, 'the last hour before bed');
+  assert.equal(open(21, 0), false, 'night');
+  assert.equal(gamesOpenFor(S, t(16, 57)), 120, 'a game ends a minute before the video');
+  assert.equal(gamesOpenFor(S, t(18, 58)), 120, 'and an hour before bed');
+});
+
+test('the minutes for games are checked before saving', () => {
+  assert.equal(validateSettings({ ...S, games: 20 }).length, 0);
+  assert.equal(validateSettings(S).length, 0, 'older settings have no games field');
+  for (const games of [-1, 61, 2.5, '20', null, NaN]) assert.notEqual(validateSettings({ ...S, games }).length, 0, String(games));
 });

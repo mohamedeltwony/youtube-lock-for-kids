@@ -24,6 +24,7 @@ export async function launch({ profile, extension }) {
         const { entries, currentIndex } = await browser.send('Page.getNavigationHistory', {}, sessionId);
         return entries[currentIndex].url;
       },
+      front: () => browser.send('Target.activateTarget', { targetId }),
       async evaluate(expression) {
         const { result, exceptionDetails } = await browser.send('Runtime.evaluate',
           { expression, awaitPromise: true, returnByValue: true }, sessionId);

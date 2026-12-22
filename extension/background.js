@@ -1,4 +1,4 @@
-import { DEFAULT_SETTINGS, OFFICIAL_DAILY_MAX, dailyMinutes, getStatus, validateSettings } from './schedule.js';
+import { DEFAULT_SETTINGS, OFFICIAL_DAILY_MAX, dailyMinutes, gameMinutes, gamesOpenFor, getStatus, validateSettings } from './schedule.js';
 import { MAX_DELAY, delayAfter } from './attempts.js';
 
 const LOCK_URL = chrome.runtime.getURL('lock.html');
@@ -131,6 +131,30 @@ async function countWatchedMinute() {
   await chrome.storage.local.set({ watched: { day: today, minutes } });
 }
 
+// ---- Games. Seconds are kept for the day; if they cannot be read, the day's games are over.
+
+async function getGames(settings) {
+  const limit = gameMinutes(settings) * 60;
+  const { played } = await chrome.storage.local.get('played');
+  const today = played?.day === new Date().toDateString();
+  const seconds = today ? (Number.isFinite(played.seconds) ? played.seconds : limit) : 0;
+  const open = gamesOpenFor(settings);
+  return { open: open > 0, limit, left: Math.max(0, Math.min(open, limit - seconds)), seconds };
+}
+
+let counting = Promise.resolve();
+function countPlayed(seconds) {
+  counting = counting.catch(() => {}).then(async () => {
+    const settings = await getSettings();
+    const games = await getGames(settings);
+    const add = Math.min(10, Math.max(0, Number(seconds) || 0));
+    if (!add) return games;
+    await chrome.storage.local.set({ played: { day: new Date().toDateString(), seconds: games.seconds + add } });
+    return getGames(settings);
+  });
+  return counting;
+}
+
 // ---- Password
 
 const toHex = bytes => [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -182,8 +206,11 @@ const handlers = {
       watchedToday: watched?.day === new Date().toDateString() ? watched.minutes : 0,
       plannedMinutes: dailyMinutes(settings),
       officialMax: OFFICIAL_DAILY_MAX,
+      games: await getGames(settings),
     };
   },
+
+  played: ({ seconds }) => countPlayed(seconds),
 
   async setPassword({ password }) {
     const { password: stored } = await chrome.storage.local.get('password');

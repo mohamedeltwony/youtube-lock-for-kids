@@ -14,6 +14,8 @@ const COPY = {
   night: { title: 'العربية نايمة', line: 'بكرة لما نصحى، نكمل الطريق.' },
   none: { title: 'العربية راكنة', line: 'مفيش مواعيد دلوقتي.' },
 };
+const GAMES = 'games/play.html';
+const LEAST_PLAY = 60; // seconds: with less than this there is no time for a game, so the toy box is put away
 const LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.500" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
 const PLAY = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M21 13 51 32 21 51Z" fill="currentColor" stroke="currentColor" stroke-width="8" stroke-linejoin="round"/></svg>';
 
@@ -74,6 +76,8 @@ function shownPlaces(now) {
 
 // ---- The page
 
+const toybox = ({ games }) => Boolean(games?.open && games.left >= LEAST_PLAY);
+
 function render(data, name) {
   const { state, sleepAhead, stops } = data.status;
   const night = state === 'night';
@@ -84,6 +88,7 @@ function render(data, name) {
   app.innerHTML = `
     <div class="scene" role="img" aria-label="عربية ماشية في الطريق وساعة رملية"></div>
     <div class="copy"><h1>${copy.title}</h1><p>${copy.line}</p></div>
+    ${toybox(data) ? '<a class="toybox" id="toybox" href="' + GAMES + '" aria-label="نلعب شوية" draggable="false"><img src="games/art/toybox' + (name === 'book' ? '_book' : '') + '.webp" alt="" draggable="false"></a>' : ''}
     ${state === 'session' ? `<button class="go" id="go" type="button">${PLAY}شغّل</button>` : ''}
     <button class="adult" id="open-adult" type="button">${LOCK}<span>للكبار</span></button>`;
   const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -93,6 +98,7 @@ function render(data, name) {
   const ui = {
     copy: app.querySelector('.copy'),
     go: document.getElementById('go'),
+    toybox: document.getElementById('toybox'),
     type(size) { app.style.setProperty('--title', `${size}px`); },
   };
   layout = () => { scene.layout(innerWidth, innerHeight, ui); sand.resize(); };
@@ -115,7 +121,7 @@ async function refresh() {
   const moving = ['wait', 'night', 'finished'].includes(status.state);
   clock = { p: status.progress, at: Date.now(), end: moving ? status.nextStart : null };
   const name = SCENES[forcedScene] ? forcedScene : sceneOfDay(Date.now(), data.settings?.wake);
-  const key = JSON.stringify([name, status.state, status.sleepAhead, status.stops]);
+  const key = JSON.stringify([name, status.state, status.sleepAhead, status.stops, toybox(data)]);
   if (key !== lastKey) {
     lastKey = key;
     render(data, name);

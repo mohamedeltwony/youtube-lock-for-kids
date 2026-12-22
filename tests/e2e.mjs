@@ -110,6 +110,29 @@ try {
   check('locked: embed on another website does not load', Boolean(embed) && !/^https?:/.test(embed), embed);
   await shot(tab, 'embed-blocked');
 
+  // ---- Games
+  await go(tab, 'https://www.youtube.com/');
+  await settledUrl(tab);
+  await sleep(1500);
+  check('the toy box is on the waiting page', await evaluate(tab, `Boolean(document.getElementById('toybox'))`));
+  await evaluate(tab, `document.getElementById('toybox').click()`);
+  await sleep(7000);
+  check('the toy box opens the game of the day', (await urlOf(tab)).endsWith('/games/play.html') && await evaluate(tab, `document.querySelectorAll('main img').length > 3`));
+  await shot(tab, 'game');
+  const { games } = await message(lock, { type: 'status' });
+  check('played time is counted', games.seconds > 3 && games.seconds < 15 && games.limit === 1200, JSON.stringify(games));
+  await evaluate(lock, `chrome.storage.local.set({ played: { day: new Date().toDateString(), seconds: 1200 } })`);
+  await sleep(14500);
+  check('when the minutes are over the game goes back by itself', /\/lock\.html$/.test(await urlOf(tab)), (await urlOf(tab)).slice(-30));
+  check('and the toy box is put away', !(await evaluate(tab, `Boolean(document.getElementById('toybox'))`)));
+  await go(tab, (await urlOf(tab)).replace('lock.html', 'games/play.html'));
+  await sleep(1500);
+  check('the game page does not open again that day', /\/lock\.html$/.test(await urlOf(tab)));
+  await evaluate(lock, `chrome.storage.local.set({ played: { day: new Date().toDateString(), seconds: 'x' } })`);
+  check('unreadable minutes count as used', (await message(lock, { type: 'status' })).games.left === 0);
+  await evaluate(lock, `chrome.storage.local.set({ played: { day: 'yesterday', seconds: 1200 } })`);
+  check('a new day starts with all the minutes', (await message(lock, { type: 'status' })).games.left === 1200);
+
   // ---- Parent
   const wrong = await message(lock, { type: 'unlock', password: 'wrong', minutes: 15 });
   check('wrong password does not open', wrong.ok === false);
@@ -152,6 +175,7 @@ try {
   // ---- Child session: starts now, ends within two minutes.
   const now = new Date();
   await message(lock, { type: 'saveSettings', password: TEST_PASSWORD, settings: settingsFrom(now, 2) });
+  await lock.front(); // Browsers slow a page down after a minute behind another tab; he would have it in front.
   await sleep(6000);
   const session = await message(lock, { type: 'status' });
   check('session state is on', session.status.state === 'session');

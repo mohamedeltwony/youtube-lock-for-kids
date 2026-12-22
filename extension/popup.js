@@ -12,7 +12,7 @@ function describe({ status, parent }) {
 }
 
 function showTotal() {
-  const total = Number($('s1-minutes').value) + Number($('s2-minutes').value);
+  const total = ['s1-minutes', 's2-minutes', 'games'].reduce((sum, id) => sum + Number($(id).value), 0);
   const over = total > officialMax;
   $('total').textContent = over
     ? `المجموع ${total} دقيقة، أكتر من الحد الرسمي (${officialMax} دقيقة في اليوم).`
@@ -24,12 +24,13 @@ async function refresh() {
   const data = await send({ type: 'status' });
   officialMax = data.officialMax;
   $('state').textContent = describe(data);
-  $('watched').textContent = `اتفرج النهارده: ${data.watchedToday} دقيقة`;
+  $('watched').textContent = `النهارده: فيديو ${data.watchedToday} دقيقة، وألعاب ${Math.round(data.games.seconds / 60)} دقيقة`;
   $('lock-now').hidden = !data.parent;
   return data;
 }
 
-function fill({ sessions, lunch, nap, bedtime, wake }) {
+function fill({ sessions, lunch, nap, bedtime, wake }, games) {
+  $('games').value = games;
   $('s1-start').value = sessions[0]?.start ?? '10:00';
   $('s1-minutes').value = sessions[0]?.minutes ?? 0;
   $('s2-start').value = sessions[1]?.start ?? '17:00';
@@ -53,6 +54,7 @@ function report(el, result, success) {
 
 $('s1-minutes').addEventListener('input', showTotal);
 $('s2-minutes').addEventListener('input', showTotal);
+$('games').addEventListener('input', showTotal);
 
 $('lock-now').addEventListener('click', async () => {
   await send({ type: 'lockNow' });
@@ -67,6 +69,7 @@ $('schedule-form').addEventListener('submit', async event => {
       { start: $('s2-start').value, minutes: Number($('s2-minutes').value) },
     ],
     lunch: $('lunch').value, nap: $('nap').value, bedtime: $('bedtime').value, wake: $('wake').value,
+    games: Number($('games').value),
   };
   const result = await send({ type: 'saveSettings', password: $('schedule-password').value, settings });
   $('schedule-password').value = '';
@@ -82,4 +85,5 @@ $('password-form').addEventListener('submit', async event => {
   report($('password-message'), result, 'اتغيرت كلمة السر.');
 });
 
-fill((await refresh()).settings);
+const first = await refresh();
+fill(first.settings, first.games.limit / 60);

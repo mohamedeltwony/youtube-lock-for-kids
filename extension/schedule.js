@@ -96,6 +96,25 @@ export function getStatus(settings, now = new Date()) {
   };
 }
 
+// ---- Games. They share the official hour a day with the videos, and rest before sleep.
+
+export const GAMES_MAX = 20;
+const QUIET_MS = 60 * 60 * 1000;
+
+export function gameMinutes(settings) {
+  return settings.games ?? Math.max(0, Math.min(GAMES_MAX, OFFICIAL_DAILY_MAX - dailyMinutes(settings)));
+}
+
+// Only while he waits: not during a video, not straight after one, and not in the last hour before bed.
+// Returns how many seconds the games may still stay open, so a game has time to come to its own end.
+export function gamesOpenFor(settings, now = new Date()) {
+  const { state, nextStart } = getStatus(settings, now);
+  if (state !== 'wait') return 0;
+  const bed = at(now, settings.bedtime);
+  const untilBed = (bed > now ? bed : at(now, settings.bedtime, 1)) - now;
+  return Math.max(0, Math.min(nextStart - now - 60000, untilBed - QUIET_MS)) / 1000;
+}
+
 export function dailyMinutes(settings) {
   return settings.sessions.reduce((sum, s) => sum + (Number(s.minutes) || 0), 0);
 }
@@ -115,6 +134,7 @@ export function validateSettings(s) {
   for (const key of ['lunch', 'nap', 'bedtime', 'wake']) {
     if (!TIME.test(s[key] ?? '')) errors.push('أحد المواعيد مش مظبوط.');
   }
+  if (s.games !== undefined && !(Number.isInteger(s.games) && s.games >= 0 && s.games <= 60)) errors.push('دقايق الألعاب لازم تكون من 0 لـ 60.');
   if (errors.length) return errors;
   const on = s.sessions.filter(x => x.minutes > 0).sort((a, b) => MINUTES_IN(a.start) - MINUTES_IN(b.start));
   if (!on.length) return ['لازم يكون فيه جلسة واحدة على الأقل.'];

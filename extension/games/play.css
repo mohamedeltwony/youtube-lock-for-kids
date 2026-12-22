@@ -1,0 +1,54 @@
+@font-face { font-family: "Baloo Bhaijaan 2"; src: url("../fonts/baloo-arabic.woff2") format("woff2"); font-weight: 400 800; font-display: block }
+* { box-sizing: border-box }
+html, body { margin: 0; height: 100%; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none }
+body { background: #CFE6DA; color: #17305C; font-family: "Baloo Bhaijaan 2", "Geeza Pro", system-ui, sans-serif }
+img { -webkit-user-drag: none; pointer-events: none }
+main, .plate { position: absolute; inset: 0; width: 100%; height: 100% }
+main { overflow: hidden; cursor: pointer; direction: ltr; animation: in .8s ease }
+.plate { object-fit: cover; object-position: 50% 100% }
+@keyframes in { from { opacity: 0 } }
+
+/* The stage is drawn in its own units. Its origin is the left end of the ground, and y grows upwards. */
+.stage { position: absolute; width: 0; height: 0; transform-origin: 0 0 }
+.stage > *, .group > * { position: absolute; left: 0; bottom: 0 }
+.group { width: 0; height: 0 }
+.shade::after { content: ""; position: absolute; z-index: -1; left: 0; bottom: -14px; width: var(--w); height: 40px; background: radial-gradient(closest-side, #4a321a77, transparent) }
+.grain { width: 13px; height: 13px; border-radius: 50%; background: #E0AE62 }
+.drop { width: 17px; height: 17px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff, #7CC4EA 65%) }
+.gleam { width: 74px; height: 74px; background: #FFFBEA; clip-path: polygon(50% 0, 59% 41%, 100% 50%, 59% 59%, 50% 100%, 41% 59%, 0 50%, 41% 41%); opacity: 0 }
+
+@keyframes ripple { from { transform: scale(.25); opacity: .85 } to { transform: scale(1); opacity: 0 } }
+.ripple { position: fixed; z-index: 15; width: 110px; height: 110px; margin: -55px; border-radius: 50%; border: 9px solid #FFF6E3; pointer-events: none; animation: ripple .65s ease-out both }
+.pipe { overflow: visible; fill: none }
+.water { stroke-linecap: round }
+
+/* Same corner glass as on YouTube Kids. */
+.time { position: fixed; z-index: 20; top: 16px; right: 16px; width: clamp(56px, 6vw, 84px); padding: 8px 10px; border-radius: 20px; background: #FFF6E3; box-shadow: 0 5px 0 #E3C48F, 0 12px 22px #17305c44; pointer-events: none }
+.time > div { position: relative }
+.time img, .time canvas { position: absolute; inset: 0; width: 100%; height: 100% }
+.back { position: fixed; z-index: 20; top: 16px; left: 16px; min-height: 40px; padding: 12px 18px; border-radius: 999px; background: #ffffffc4; color: #17305C; font-weight: 500; font-size: 15px; line-height: 1; text-decoration: none }
+button:focus-visible, .back:focus-visible { outline: 3px solid #17305C; outline-offset: 3px }
+
+.bye { position: fixed; z-index: 30; left: 50%; bottom: 5vh; display: flex; align-items: center; gap: 26px; width: max-content; max-width: calc(100vw - 32px); padding: 18px 34px; border-radius: 34px; background: #FFF6E3; box-shadow: 0 9px 0 #E3C48F, 0 26px 44px #17305c55; transform: translateX(-50%); animation: up .9s cubic-bezier(.2, .8, .3, 1) }
+@media (min-width: 760px) { .bye.left { left: calc(4vw + min(20vw, 240px)) } }
+.bye[hidden] { display: none }
+.bye img { width: clamp(96px, 13vw, 190px) }
+.bye b { display: block; font-size: clamp(26px, 4vw, 54px); line-height: 1.2; font-weight: 800 }
+.bye span { font-size: clamp(18px, 1.7vw, 24px); line-height: 1.6; font-weight: 500 }
+@keyframes up { from { transform: translate(-50%, 160%) } }
+
+/* Colouring */
+.paper { position: absolute; left: 50%; border-radius: 26px; overflow: hidden; background: #FFFDF6; box-shadow: 0 3px 0 #EADBC0, 0 18px 34px #5a3a1a55; transform: translateX(-50%) rotate(-.6deg) }
+.paper canvas, .paper .lines { position: absolute; inset: 0; width: 100%; height: 100% }
+.paper { cursor: pointer; animation: in .5s ease }
+.paper .wax { position: absolute; inset: 0; background: url("art/wax.webp"); mix-blend-mode: soft-light; pointer-events: none }
+.crayons { position: absolute; left: 50%; bottom: 0; display: flex; align-items: flex-end; transform: translateX(-50%) }
+.crayon { position: relative; flex: none; padding: 0; border: 0; background: none; cursor: pointer; overflow: visible }
+.crayon img { position: absolute; left: 50%; bottom: 0; transform: translate(-50%, 66%); transition: transform .35s cubic-bezier(.2, .9, .3, 1.2); filter: drop-shadow(0 6px 6px #5a3a1a55) }
+.crayon[aria-pressed="true"] img { transform: translate(-50%, 50%) }
+.nudge img { animation: nudge 1.6s ease-in-out 2 }
+@keyframes nudge { 50% { transform: translate(-50%, 57%) } }
+.turn-page { position: absolute; display: grid; place-items: center; width: 104px; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; color: #fff; cursor: pointer; background: radial-gradient(circle at 34% 26%, #FF8F6E 0, #DE4A2A 46%, #C53A1A 100%); box-shadow: inset 0 -6px 12px #8a220866, 0 0 0 7px #FFF6E3, 0 8px 0 7px #E3C48F, 0 18px 26px 4px #17305c40; animation: in .8s ease }
+.turn-page[hidden] { display: none }
+.turn-page svg { width: 54% }
+@media (prefers-reduced-motion: reduce) { main, .bye, .nudge img, .turn-page, .paper { animation: none } .ripple { display: none } .crayon img { transition: none } }
